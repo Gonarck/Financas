@@ -83,7 +83,6 @@ function render(){
  $('porCat').innerHTML='<b>Gastos por categoria</b>'+Object.entries(pc).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="row"><span>${c}</span><span>${brl(v)}</span></div>`).join('');
  $('lista').innerHTML=d.map(x=>`<div class="row"><span>${x.data.slice(8)}/${x.data.slice(5,7)} ${x.desc} <small>(${x.cat})</small></span><span class="${x.tipo=='entrada'?'in':'out'}" onclick="if(confirm('Apagar?'))apagar(${x.id})">${brl(x.valor)}</span></div>`).join('')||'Nada neste mês.';
 }
-</script>
 function msg(t,cls){const d=document.createElement('div');d.className='msg '+(cls||'');d.textContent=t;$('chat').appendChild(d);$('chat').scrollTop=1e9}
 function falar(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';speechSynthesis.speak(u)}catch(e){}}
 
