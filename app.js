@@ -2,6 +2,7 @@ const CATS={Mercado:'#5b6cff',Transporte:'#f59e0b',Lazer:'#ec4899',Moradia:'#06b
 const $=id=>document.getElementById(id);
 const hoje=()=>new Date().toISOString().slice(0,10);
 const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const MODELO='gemini-flash-latest';
 let dados=JSON.parse(localStorage.dados||'[]'),tipoAtual='saida';
 
 function T(tag,a,h){return '<'+tag+' '+a+'>'+h+'<'+'/'+tag+'>'}
@@ -94,9 +95,9 @@ async function enviar(texto){
  if(!localStorage.chave){msg('Cole sua chave da API no campo abaixo primeiro.');return}
  const prompt='Você é o assistente de um app de finanças. Hoje é '+hoje()+'. Categorias: '+Object.keys(CATS).join(', ')+'. Responda SOMENTE com JSON no formato {"acao":"adicionar","tipo":"saida" ou "entrada","desc":"...","valor":0,"cat":"...","data":"AAAA-MM-DD","resposta":"frase curta"} ou {"acao":"resumo","resposta":"..."} se for uma pergunta. Frase do usuário: '+texto;
  try{
-  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':localStorage.chave,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-4-5',max_tokens:300,messages:[{role:'user',content:prompt}]})});
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+MODELO+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':localStorage.chave},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
   const j=await r.json();
-  const t=j.content[0].text.replace(/\u0060{3}(json)?/g,'').trim();
+  const t=j.candidates[0].content.parts[0].text.replace(/\u0060{3}(json)?/g,'').trim();
   const o=JSON.parse(t);
   if(o.acao=='adicionar'){
    add({tipo:o.tipo,desc:o.desc,valor:+o.valor,cat:CATS[o.cat]?o.cat:'Outros',data:o.data||hoje()});
